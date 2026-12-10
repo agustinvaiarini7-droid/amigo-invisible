@@ -8,7 +8,8 @@
 <style>
 :root{color-scheme:dark;--bg:#0c0c0d;--ink:#f4f1ea;--mute:#a9a59e;--line:#3a3a3d;--panel:#18181a;--red:#ff4d5e;--deep:#c8102e;--redbg:#3a1218;--ok:#5fd38d;--okbg:#10301e;--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
-html,body{background:var(--bg)}
+html,body{background:var(--bg);overflow-x:hidden;max-width:100%}
+@supports(overflow:clip){html,body{overflow-x:clip}}
 body{margin:0;color:var(--ink);font:18px/1.5 Jost,"Futura","Century Gothic",system-ui,sans-serif;overflow-x:hidden}
 .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 .sky svg{position:absolute;inset:0;width:100%;height:100%}
@@ -34,7 +35,7 @@ header{padding:22px 0 0}
 .gift{display:block;width:100%;height:auto}
 @media(prefers-reduced-motion:no-preference){.gift .bow{transform-origin:50% 100%;animation:wig 3.5s ease-in-out infinite}}
 @keyframes wig{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-6deg)}92%{transform:rotate(5deg)}96%{transform:rotate(-2deg)}}
-.lights{height:46px;position:relative;border-top:6px solid var(--deep)}
+.lights{height:46px;position:relative;border-top:6px solid var(--deep);overflow:hidden}
 .lights svg{position:absolute;inset:0;width:100%;height:100%}
 @media(prefers-reduced-motion:no-preference){.lights .b{animation:tw 2.4s ease-in-out infinite}}
 @keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
@@ -69,7 +70,8 @@ button.ghost{background:transparent;color:var(--ink);min-height:46px;font-size:1
 .sectors{border:0;padding:0;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sectors legend{font-weight:600;margin-bottom:8px;padding:0}
 .sectors label{margin:0;cursor:pointer;display:block}
-.sectors input{position:absolute;opacity:0}
+.sectors label{position:relative}
+.sectors input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;padding:0;opacity:0}
 .sectors span{display:flex;align-items:center;min-height:50px;padding:8px 14px;border:3px solid var(--line);background:var(--panel);font-weight:500;line-height:1.2}
 .sectors span small{display:block;margin-left:4px}
 .sectors input:checked+span{border-color:var(--ink);background:var(--ink);color:var(--bg)}
