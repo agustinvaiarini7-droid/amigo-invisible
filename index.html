@@ -187,9 +187,15 @@ footer{font-size:15px;color:var(--mute);border-top:1px solid var(--line);padding
     <div class="big who" id="rvName">…</div>
     <div class="sector-tag" id="rvSector" hidden></div>
     <div id="rvCards"></div>
+    <button type="button" id="supe" style="margin-top:20px" hidden>Ya me enteré quién es</button>
     <p style="margin:20px 0 0">Escribí en el paquete:</p>
     <div class="label-tag" id="rvTag"></div>
-    <p style="margin:16px 0 0">Regalo de <b>$25.000 o más</b>, arriba de los estantes, hasta el <b>miércoles 23</b>. Los regalos se abren en el <b>brindis del jueves 24 a las 16 hs</b>. ¡Es secreto, no le cuentes a nadie!</p>
+    <div class="card" style="white-space:normal;font-size:18px"><b>Para tener en cuenta</b>
+      <p style="margin:8px 0 0">Tenés tiempo hasta el <b style="display:inline;font-size:inherit;color:inherit">miércoles 23</b> para llevar el regalo a la oficina.</p>
+      <p style="margin:10px 0 0">No hace falta que pongas ninguna pista, solo el nombre de quien lo recibe.</p>
+      <p style="margin:10px 0 0">El jueves 24 a las 16 hs, en el brindis, se entregan los regalos. Después le contamos a cada uno quién fue su amigo invisible.</p>
+      <p style="margin:10px 0 0">Hasta ese momento es secreto, ¡no le cuentes a nadie!</p>
+    </div>
     <button type="button" id="gave" hidden>Ya dejé el regalo</button>
   </div>
 </section>
@@ -364,7 +370,7 @@ if (SOY){
 } else if (CODE){
   // ---- link personal: a quién me tocó ----
   $('#how').hidden = true; $('#formSec').hidden = true; $('#reveal').hidden = false;
-  $('#lead').innerHTML = 'Ya se hizo el sorteo. <b>Mirá a quién te tocó.</b>';
+  $('#lead').innerHTML = 'Llegó el día. <b>Mirá quién es tu amigo invisible.</b>';
   run().withSuccessHandler(r => {
     if (r.yoNombre) $('#rvHola').textContent = r.yoNombre + ', te tocó regalarle a:';
     $('#rvName').textContent = r.nombre + ' ';
@@ -372,14 +378,25 @@ if (SOY){
     if (r.sector){ $('#rvSector').textContent = 'Sector: ' + r.sector; $('#rvSector').hidden = false; }
     $('#rvTag').textContent = 'Para: ' + (r.nombre + ' ' + r.apellido).trim();
     $('#rvCards').innerHTML = '';
-    [['Le gustaría que le regalen', r.ideas], ['No le gustaría que le regalen', r.nogusta]].filter(x => x[1]).forEach(([t, v]) => {
+    // Si puso solo puntos o signos, cuenta como que no contestó.
+    const dijo = s => /[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(s || '') ? s : '';
+    const datos = [['Le gustaría que le regalen', dijo(r.ideas)], ['No le gustaría que le regalen', dijo(r.nogusta)]].filter(x => x[1]);
+    if (!datos.length) datos.push(['No contestó el formulario', 'Esta persona no puso qué le gusta ni qué no, así que te toca averiguarlo.']);
+    datos.forEach(([t, v]) => {
       const d = document.createElement('div'); d.className = 'card';
       const b = document.createElement('b'); b.textContent = t; d.appendChild(b); d.appendChild(document.createTextNode(v));
       $('#rvCards').appendChild(d);
     });
+    const s = $('#supe'); s.hidden = false;
+    if (r.enterado){ s.textContent = 'Ya te enteraste ✓'; s.disabled = true; }
     const g = $('#gave'); g.hidden = false;
     if (r.regalo){ g.textContent = 'Regalo dejado ✓'; g.disabled = true; }
   }).withFailureHandler(e => { $('#rvHola').textContent = 'Uy, algo salió mal'; $('#rvName').textContent = ''; $('#rvCards').textContent = e.message; }).ver(CODE);
+  $('#supe').addEventListener('click', () => {
+    const s = $('#supe'); s.disabled = true; s.textContent = 'Avisando…';
+    run().withSuccessHandler(() => { s.textContent = 'Ya te enteraste ✓'; })
+      .withFailureHandler(() => { s.disabled = false; s.textContent = 'No se pudo avisar. Tocá de nuevo'; }).enterado(CODE);
+  });
   $('#gave').addEventListener('click', () => {
     $('#gave').disabled = true;
     run().withSuccessHandler(() => { $('#gave').textContent = 'Regalo dejado ✓'; })
